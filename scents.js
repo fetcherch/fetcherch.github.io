@@ -1,0 +1,11 @@
+/* Private fragrance library. The publishable key is safe for the browser; RLS controls access. */
+window.PerfraScents = (() => {
+  let clientPromise;
+  const layers = {Top:['Bergamot','Lemon','Grapefruit','Pear','Mint','Pink pepper'],Heart:['Jasmine','Rose','Lavender','Iris','Orange blossom','Cardamom'],Base:['Sandalwood','Cedar','Vanilla','Amber','Musk','Patchouli']};
+  const colors = ['#d6b66f','#dba2aa','#90b8c4','#a4b69a','#b4a5c9','#e7b28f','#ffffff'];
+  function client(){return clientPromise ||= import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm').then(({createClient})=>createClient('https://engxhwxydqcynxjkjiee.supabase.co','sb_publishable_Tqhb_7eg2yWpBVbXpjB5bg_LQ4PGiIA')).catch(e=>{clientPromise=null;throw e})}
+  function formula(s){const name=String(s?.name||'').trim();if(!name||name.length>24)throw Error('Enter a fragrance name of 1–24 characters.');const notes={},balance={};for(const [layer,allowed] of Object.entries(layers)){const a=s.notes?.[layer];if(!Array.isArray(a)||a.length<1||a.length>3||new Set(a).size!==a.length||a.some(n=>!allowed.includes(n)))throw Error('Choose notes in every layer.');notes[layer]=[...a];balance[layer]={};for(const n of a){const v=s.balance?.[layer]?.[n];if(!Number.isInteger(v)||v<1||v>100)throw Error('Complete your fragrance balance.');balance[layer][n]=v}if(Object.values(balance[layer]).reduce((a,b)=>a+b,0)!==100)throw Error('Each layer must total 100%.')};return {name,color:colors.includes(s.color)?s.color:'#ffffff',notes,balance,intensity:'Eau de parfum',...(s.fromCommunity||s.sourceFragranceId?{fromCommunity:true,sourceFragranceId:s.sourceFragranceId||null}:{})}}
+  async function user(){const db=await client();const {data,error}=await db.auth.getSession();if(error)throw error;return data.session?.user||null}
+  async function save(s,u){const f=formula(s),db=await client();if(!u)throw Error('Sign in first.');let q;if(s.savedScentId&&s.savedScentOwner===u.id){q=db.from('perfra_saved_scents').update({name:f.name,formula:f,updated_at:new Date().toISOString()}).eq('id',s.savedScentId).eq('user_id',u.id)}else{q=db.from('perfra_saved_scents').insert({user_id:u.id,name:f.name,formula:f})}const {data,error}=await q.select('id').single();if(error)throw error;return data.id}
+  return {client,user,formula,save};
+})();
