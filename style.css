@@ -81,3 +81,5 @@ header{position:fixed;top:0;left:0;right:0;z-index:100;background:var(--bg)}body
 
 /* Fixed purchase bar */
 .has-bottom-bar{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}.bottom-bar{position:fixed;bottom:0;left:0;right:0;z-index:90;background:var(--bg);display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px max(5vw,calc((100vw - 1120px)/2)) calc(14px + env(safe-area-inset-bottom,0px));font-size:14px}.bottom-bar .bottom-action,.bottom-bar .bottom-action:hover,.bottom-bar .bottom-action:disabled,.bottom-bar .bottom-action:disabled:hover{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--text);color:var(--bg);padding:11px 24px;font:400 13px/1.55 Arial,Helvetica,sans-serif;border:0;border-radius:0;text-decoration:none;white-space:nowrap}
+
+html { touch-action: manipulation; }
