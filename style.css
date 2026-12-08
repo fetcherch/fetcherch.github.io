@@ -88,3 +88,12 @@ html { touch-action: manipulation; }
 
 /* Story links use dark text on light buttons. */
 .story .story-links a,.story .story-links a:hover,.story .story-links a:active,.story-links a,.story-links a:hover,.story-links a:active{background:var(--text);color:var(--bg);border:0;border-radius:0;text-decoration:none}
+
+/* Reserve space below filter buttons for mobile overlay scrollbars. */
+.filters{overflow-x:auto;overflow-y:hidden;padding-bottom:14px;align-items:flex-start}.filters button{flex-shrink:0}
+
+/* White fixed purchase buttons */
+.bottom-bar .bottom-action,.bottom-bar .bottom-action:hover,.bottom-bar .bottom-action:active,.bottom-bar .bottom-action:disabled,.bottom-bar .bottom-action:disabled:hover{background:#ffffff;color:var(--bg)}
+
+/* Taller fixed purchase bar; reserve matching page space. */
+.has-bottom-bar{padding-bottom:calc(144px + env(safe-area-inset-bottom,0px))}.bottom-bar{min-height:calc(144px + env(safe-area-inset-bottom,0px));padding-top:24px;padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
