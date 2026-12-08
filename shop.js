@@ -1,9 +1,138 @@
-const products=[{id:'bodywash',image:'product1_front.webp',back:'product1_back.webp',name:'Hand and Body Wash',size:'Patchouli and Amber Vanilla, 490 ml',price:24.9},{id:'bodywash2',image:'product2_front.webp',back:'product2_back.webp',name:'Hand and Body Wash',size:'Ginger and Smoky Cardamom, 490 ml',price:24.9},{id:'bathbomb',image:'product3_front.webp',back:'product3_back.webp',name:'Bathbomb',size:'Eucalyptus and Wild Mint, 125 g',price:9.9},{id:'bodywash3',image:'product4_front.webp',back:'product4_back.webp',name:'Hand and Body Wash',size:'Peppermint and Dark Cedar, 490 ml',price:24.9},{id:'hairbodywash',image:'product5_front.webp',back:'product5_back.webp',name:'Hair and Body Wash',size:'490 ml',price:24.9},{id:'deodorant',image:'product6_front.webp',back:'product6_back.webp',name:'Roll-on Deodorant',size:'50 ml / 1.69 fl oz',price:14.9}];let cart={};try{cart=JSON.parse(localStorage.getItem('cavemen-cart')||'{}')}catch(e){}const money=n=>'CHF '+n.toFixed(2);function save(){const selected=products.reduce((a,p)=>a+(cart[p.id]||0),0);document.querySelectorAll('.bottom-bar').forEach(e=>e.classList.toggle('is-empty',selected===0));document.querySelectorAll('.selected-items').forEach(e=>e.textContent=selected+(selected===1?' item added':' items added'));document.querySelectorAll('.bottom-total').forEach(e=>e.textContent=money(products.reduce((sum,p)=>sum+p.price*(cart[p.id]||0),0)));localStorage.setItem('cavemen-cart',JSON.stringify(cart));document.querySelectorAll('.count').forEach(e=>e.textContent=products.reduce((a,p)=>a+(cart[p.id]||0),0))}function change(id,n){cart[id]=Math.max(0,(cart[id]||0)+n);if(!cart[id])delete cart[id];save();syncShop();updateCheckout()}function syncShop(){document.querySelectorAll(".shop-quantity").forEach(el=>{const n=cart[el.dataset.id]||0;el.querySelector(".shop-count").textContent=n;el.classList.toggle("has-items",n>0);el.querySelector(".shop-minus").disabled=!n})}function renderProducts(filter='all'){let el=document.querySelector('.products');if(!el)return;el.innerHTML=products.filter(p=>filter==='all'||p.id===filter||(['shampoo','bodywash'].includes(filter)&&p.id==='hairbodywash')||(filter==='handbody'&&['bodywash','bodywash2','bodywash3'].includes(p.id))).map(p=>`<article class="product"><div class="product-image"><img class="product-photo" src="${p.image}" alt="CAVEMEN ${p.name}, front"><img class="product-back" src="${p.back}" alt="CAVEMEN ${p.name}, back"></div><div class="info"><h2>${p.name}</h2></div><p>${p.size}</p><div class="purchase-row"><span class="product-price">${money(p.price)}</span><div class="shop-quantity ${cart[p.id]?'has-items':''}" data-id="${p.id}"><button class="shop-minus" aria-label="Remove one ${p.name}, ${p.size}" ${cart[p.id]?'':'disabled'} onclick="change('${p.id}',-1)"><span class="minus-glyph">-</span></button><span class="shop-count" aria-live="polite">${cart[p.id]||0}</span><button class="shop-plus" aria-label="Add ${p.name}, ${p.size} to cart" onclick="change('${p.id}',1)">+</button></div></div></article>`).join('')||'<p>More products coming soon.</p>'}document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-filter]').forEach(x=>{x.classList.toggle('active',x===b);x.setAttribute('aria-pressed',x===b)});renderProducts(b.dataset.filter)});save();renderProducts();
-;(()=>{const toggle=document.querySelector(".menu-toggle"),nav=document.querySelector("#main-nav");if(!toggle||!nav)return;function set(open){toggle.setAttribute("aria-expanded",String(open));nav.classList.toggle("open",open)}toggle.addEventListener("click",()=>set(toggle.getAttribute("aria-expanded")!=="true"));document.addEventListener("keydown",e=>{if(e.key==="Escape"&&nav.classList.contains("open")){set(false);toggle.focus()}});document.addEventListener("click",e=>{if(!e.target.closest("header"))set(false)});matchMedia("(max-width:520px)").addEventListener("change",()=>set(false));})();
-
-
-// Set to your deployed server endpoint that creates a Stripe Checkout Session.
-const checkoutEndpoint = "";
-const buyButton=document.querySelector("#buy-toggle");
-function updateCheckout(){if(buyButton)buyButton.disabled=!checkoutEndpoint||!products.some(p=>cart[p.id]>0)}
-if(buyButton)buyButton.onclick=async()=>{buyButton.disabled=true;try{const response=await fetch(checkoutEndpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({items:products.filter(p=>cart[p.id]>0).map(p=>({id:p.id,quantity:cart[p.id]}))})});if(!response.ok)throw Error();const {url}=await response.json();if(new URL(url).origin!=="https://checkout.stripe.com")throw Error();location.assign(url)}catch(e){alert("Checkout is unavailable. Please try again.");updateCheckout()}};updateCheckout();
+'use strict';
+const products = [
+  { id: 'bodywash', category: 'handbody', name: 'Hand and Body Wash', scent: 'Patchouli and Amber Vanilla', volume: '490 ml', cents: 2490, photo: 1 },
+  { id: 'bodywash2', category: 'handbody', name: 'Hand and Body Wash', scent: 'Ginger and Smoky Cardamom', volume: '490 ml', cents: 2490, photo: 2 },
+  { id: 'bathbomb', category: 'bathbomb', name: 'Bathbomb', scent: 'Eucalyptus and Wild Mint', volume: '125 g', cents: 990, photo: 3 },
+  { id: 'bodywash3', category: 'handbody', name: 'Hand and Body Wash', scent: 'Peppermint and Dark Cedar', volume: '490 ml', cents: 2490, photo: 4 },
+  { id: 'hairbodywash', category: 'hairbodywash', name: 'Hair and Body Wash', scent: '', volume: '490 ml', cents: 2490, photo: 5 },
+  { id: 'deodorant', category: 'deodorant', name: 'Roll-on Deodorant', scent: '', volume: '50 ml / 1.69 fl oz', cents: 1490, photo: 6 }
+];
+// Set this to your deployed server endpoint that creates a Stripe Checkout Session.
+const checkoutEndpoint = '';
+const storageKey = 'cavemen-cart';
+const money = cents => 'CHF ' + (cents / 100).toFixed(2);
+const grid = document.querySelector('.products');
+const checkout = document.querySelector('#buy-toggle');
+let cart = {};
+let pending = false;
+function readCart() {
+  try {
+    const stored = JSON.parse(localStorage.getItem(storageKey) || '{}');
+    const clean = {};
+    for (const p of products) {
+      const n = stored?.[p.id];
+      if (Number.isSafeInteger(n) && n > 0) clean[p.id] = Math.min(n, 999);
+    }
+    return clean;
+  } catch { return {}; }
+}
+cart = readCart();
+function totals() {
+  return products.reduce((a, p) => ({ count: a.count + (cart[p.id] || 0), cents: a.cents + p.cents * (cart[p.id] || 0) }), { count: 0, cents: 0 });
+}
+function sync() {
+  const {count, cents} = totals();
+  for (const bar of document.querySelectorAll('.bottom-bar')) {
+    bar.classList.toggle('is-empty', count === 0);
+    bar.querySelector('.empty-selection').hidden = count > 0;
+    bar.querySelector('.purchase-summary').hidden = count === 0;
+    bar.querySelector('.selected-items').textContent = `${count} ${count === 1 ? 'item' : 'items'} added`;
+    bar.querySelector('.bottom-total').textContent = money(cents);
+    checkout.hidden = count === 0;
+    checkout.disabled = !checkoutEndpoint || pending || count === 0;
+    checkout.title = checkoutEndpoint ? '' : 'Online checkout is not connected yet';
+  }
+  for (const q of document.querySelectorAll('.shop-quantity')) {
+    const n = cart[q.dataset.id] || 0;
+    q.classList.toggle('has-items', n > 0);
+    q.querySelector('.shop-count').textContent = n;
+    q.querySelector('.shop-minus').disabled = n === 0;
+    q.querySelector('.shop-plus').disabled = n >= 999;
+  }
+}
+function change(id, delta) {
+  if (!products.some(p => p.id === id)) return;
+  const n = Math.max(0, Math.min(999, (cart[id] || 0) + delta));
+  if (n) cart[id] = n; else delete cart[id];
+  try { localStorage.setItem(storageKey, JSON.stringify(cart)); } catch {}
+  sync();
+}
+function renderProducts(filter = 'all') {
+  if (!grid) return;
+  const visible = products.filter(p => filter === 'all' || p.category === filter);
+  document.querySelector('.product-count').textContent = `${visible.length} ${visible.length === 1 ? 'product' : 'products'}`;
+  grid.innerHTML = visible.map((p, i) => {
+    const label = [p.name, p.scent, p.volume].filter(Boolean).join(', ');
+    return `<article class="product">
+      <button type="button" class="product-image" aria-label="View back of ${label}" aria-pressed="false">
+        <img class="product-photo" src="product${p.photo}_front.webp" alt="CAVEMEN ${label}, front" ${i < 3 ? '' : 'loading="lazy"'} decoding="async">
+        <img class="product-back" src="product${p.photo}_back.webp" alt="CAVEMEN ${label}, back" decoding="async">
+      </button>
+      <div class="product-info">
+        <h2>${p.name}</h2>
+        ${p.scent ? `<p class="scent">${p.scent}</p>` : ''}
+        <p class="volume">${p.volume}</p>
+        <div class="purchase-row">
+          <strong class="product-price">${money(p.cents)}</strong>
+          <div class="shop-quantity" data-id="${p.id}">
+            <button type="button" class="shop-minus" aria-label="Remove one ${label}"><span class="minus-glyph">-</span></button>
+            <span class="shop-count" aria-live="polite" aria-label="Quantity">0</span>
+            <button type="button" class="shop-plus" aria-label="Add one ${label}">+</button>
+          </div>
+        </div>
+      </div>
+    </article>`;
+  }).join('');
+  sync();
+}
+if (grid) {
+  grid.addEventListener('click', event => {
+    const quantity = event.target.closest('.shop-quantity');
+    if (quantity) {
+      const button = event.target.closest('button');
+      if (button) {
+        const remove = button.classList.contains('shop-minus');
+        const id = quantity.dataset.id;
+        change(id, remove ? -1 : 1);
+        if (remove && !cart[id]) quantity.querySelector('.shop-plus').focus({preventScroll: true});
+      }
+      return;
+    }
+    const image = event.target.closest('.product-image');
+    if (!image) return;
+    // On desktop, hover is momentary; touch and keyboard can toggle the view.
+    if (event.detail > 0 && matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    const back = image.classList.toggle('is-back');
+    image.setAttribute('aria-pressed', String(back));
+  });
+  for (const button of document.querySelectorAll('[data-filter]')) {
+    button.addEventListener('click', () => {
+      for (const other of document.querySelectorAll('[data-filter]')) {
+        other.classList.toggle('active', other === button);
+        other.setAttribute('aria-pressed', String(other === button));
+      }
+      renderProducts(button.dataset.filter);
+    });
+  }
+  renderProducts();
+}
+if (checkout) checkout.addEventListener('click', async () => {
+  if (!checkoutEndpoint || pending || !totals().count) return;
+  pending = true;
+  checkout.textContent = 'Opening checkout';
+  sync();
+  try {
+    const response = await fetch(checkoutEndpoint, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({items: products.filter(p => cart[p.id]).map(p => ({id: p.id, quantity: cart[p.id]}))})});
+    if (!response.ok) throw Error('Checkout failed');
+    const {url} = await response.json();
+    if (new URL(url).origin !== 'https://checkout.stripe.com') throw Error('Unexpected checkout URL');
+    location.assign(url);
+  } catch {
+    pending = false;
+    checkout.textContent = 'Checkout';
+    sync();
+    alert('Checkout is unavailable. Please try again.');
+  }
+});
+window.addEventListener('storage', event => { if (event.key === storageKey || event.key === null) { cart = readCart(); sync(); } });
+sync();

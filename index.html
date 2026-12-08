@@ -1,1 +1,54 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CAVEMEN Index</title><link rel="stylesheet" href="style.css"><link rel="icon" type="image/svg+xml" href="cavemenlogo.svg"></head><body class="has-bottom-bar"><header><a class="logo" href="index.html">CAVEMEN</a><button class="menu-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false" aria-controls="main-nav">Menu</button><nav id="main-nav"><a class="active" href="index.html">Shop</a><a class="" href="story.html">Story</a></nav></header><main class="shop-page"><h1>The easiest and fastest way to be clean.</h1><div class="filters"><button data-filter="all" class="active" aria-pressed="true">All</button><button data-filter="hairbodywash" class="" aria-pressed="false">Hair and Body Wash</button><button data-filter="handbody" class="" aria-pressed="false">Hand and Body Wash</button><button data-filter="bathbomb" class="" aria-pressed="false">Bathbomb</button><button data-filter="deodorant" class="" aria-pressed="false">Deodorant</button></div><div class="products"></div></main><div class="bottom-bar is-empty"><span class="empty-selection" role="status">Add products you like by tapping +.</span><div class="purchase-summary" aria-live="polite"><span class="selected-items">0 items added</span><span class="bottom-total">CHF 0.00</span></div><button class="bottom-action" id="buy-toggle" disabled>Go buy</button></div><script src="shop.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#404040">
+  <title>CAVEMEN</title>
+  <link rel="icon" type="image/svg+xml" href="cavemenlogo.svg">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="app-icon-180.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="CAVEMEN">
+  <link rel="stylesheet" href="style.css">
+  <script src="shop.js" defer></script>
+  <script src="menu.js" defer></script>
+</head>
+<body class="has-bottom-bar">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="header-row wrap">
+    <a class="logo" href="index.html" aria-label="CAVEMEN home">CAVEMEN</a>
+    <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="primary-navigation"><span class="menu-glyph" aria-hidden="true"><span></span><span></span><span></span></span></button>
+    <nav id="primary-navigation" class="primary-nav" aria-label="Main navigation"><a href="index.html" class="active" aria-current="page">Shop</a><a href="story.html">Story</a><a href="app.html">Install App</a></nav>
+  </div>
+</header>
+<main id="main" class="wrap shop-page">
+  <section class="shop-intro" aria-labelledby="headline">
+    <h1 id="headline">The easiest and fastest way to be clean.</h1>
+  </section>
+  <div class="filter-section">
+    <div class="filters" role="group" aria-label="Filter products">
+      <button type="button" data-filter="all" class="active" aria-pressed="true">All</button>
+      <button type="button" data-filter="hairbodywash" aria-pressed="false">Hair and Body Wash</button>
+      <button type="button" data-filter="handbody" aria-pressed="false">Hand and Body Wash</button>
+      <button type="button" data-filter="bathbomb" aria-pressed="false">Bathbomb</button>
+      <button type="button" data-filter="deodorant" aria-pressed="false">Deodorant</button>
+    </div>
+    <span class="product-count" aria-live="polite"></span>
+  </div>
+  <div class="products" aria-label="Products"></div>
+  <noscript>Please enable JavaScript to select products.</noscript>
+</main>
+<aside class="bottom-bar is-empty" aria-label="Your order">
+  <div class="bottom-inner wrap">
+    <div class="empty-selection">Tap + to add products</div>
+    <div class="purchase-summary" aria-live="polite" aria-atomic="true" hidden>
+      <span class="selected-items">0 items added</span>
+      <strong class="bottom-total">CHF 0.00</strong>
+    </div>
+    <button class="checkout" id="buy-toggle" type="button" disabled hidden>Checkout</button>
+  </div>
+</aside>
+</body>
+</html>
