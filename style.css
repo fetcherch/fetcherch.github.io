@@ -92,8 +92,35 @@ html { touch-action: manipulation; }
 /* Reserve space below filter buttons for mobile overlay scrollbars. */
 .filters{overflow-x:auto;overflow-y:hidden;padding-bottom:14px;align-items:flex-start}.filters button{flex-shrink:0}
 
-/* White fixed purchase buttons */
-.bottom-bar .bottom-action,.bottom-bar .bottom-action:hover,.bottom-bar .bottom-action:active,.bottom-bar .bottom-action:disabled,.bottom-bar .bottom-action:disabled:hover{background:#ffffff;color:var(--bg)}
+/* Two-color fixed purchase buttons */
+.bottom-bar .bottom-action,.bottom-bar .bottom-action:hover,.bottom-bar .bottom-action:active,.bottom-bar .bottom-action:disabled,.bottom-bar .bottom-action:disabled:hover{background:var(--text);color:var(--bg)}
 
 /* Taller fixed purchase bar; reserve matching page space. */
 .has-bottom-bar{padding-bottom:calc(144px + env(safe-area-inset-bottom,0px))}.bottom-bar{min-height:calc(144px + env(safe-area-inset-bottom,0px));padding-top:24px;padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+
+/* Compact fixed purchase bar on phones. */
+@media(max-width:600px){.has-bottom-bar{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}.bottom-bar{min-height:calc(88px + env(safe-area-inset-bottom,0px));padding-top:12px;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}}
+
+/* Optical centering of the plain keyboard hyphen. */
+.product .purchase-row .shop-quantity button,#cart .quantity button{appearance:none;-webkit-appearance:none;display:flex;align-items:center;justify-content:center;padding:0;font:400 20px/1 Arial,Helvetica,sans-serif;text-align:center;}
+.minus-glyph{display:block;line-height:1;transform:translateY(-2px);}
+
+/* Full-width cart action on Shop and Story. */
+.bottom-bar a.bottom-action{width:auto;flex:0 0 auto}.selected-items{white-space:nowrap}
+
+.purchase-summary{display:flex;flex-direction:column;gap:5px}.bottom-bar .bottom-action{flex-shrink:0}
+
+/* Two consistent button heights */
+:root{--small-button:40px;--large-button:80px}
+header nav a,.filters button{height:var(--small-button);display:inline-flex;align-items:center;justify-content:center;padding:0 18px;font:400 13px/1.55 Arial,Helvetica,sans-serif}
+@media(max-width:520px){header .menu-toggle,header .menu-toggle:hover,header .menu-toggle[aria-expanded="true"]{height:var(--small-button);padding:0 18px}}
+.product .purchase-row .shop-quantity button{width:var(--large-button);height:var(--large-button);min-width:var(--large-button);flex:0 0 var(--large-button)}
+.bottom-bar .bottom-action,.bottom-bar .bottom-action:hover,.bottom-bar .bottom-action:disabled,.bottom-bar .bottom-action:disabled:hover{height:var(--large-button);min-height:var(--large-button);padding:0 24px}
+@media(max-width:600px){.bottom-bar{min-height:calc(104px + env(safe-area-inset-bottom,0px))}.has-bottom-bar{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}}
+@media(max-width:800px) and (min-width:521px){.purchase-row{flex-wrap:wrap}.shop-quantity{margin-left:auto}}
+@media(max-width:350px){.purchase-row{flex-wrap:wrap}.shop-quantity{margin-left:auto}}
+
+/* Outline the minus control without changing its dimensions. */
+.product .purchase-row .shop-quantity .shop-minus,.product .purchase-row .shop-quantity .shop-minus:hover{box-shadow:inset 0 0 0 1px var(--text);}
+
+.empty-selection{display:none}.bottom-bar.is-empty .empty-selection{display:block;width:100%;text-align:center}.bottom-bar.is-empty .purchase-summary,.bottom-bar.is-empty .bottom-action{display:none}
