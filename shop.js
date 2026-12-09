@@ -117,8 +117,7 @@ if (grid) {
     }
     const image = event.target.closest('.product-image');
     if (!image) return;
-    // On desktop, hover is momentary; touch and keyboard can toggle the view.
-    if (event.detail > 0 && matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    // Click, touch or keyboard toggles the product view.
     const back = image.classList.toggle('is-back');
     image.setAttribute('aria-pressed', String(back));
   });
