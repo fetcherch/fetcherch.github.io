@@ -39,8 +39,9 @@ function sync() {
     bar.querySelector('.selected-items').textContent = `${count} ${count === 1 ? 'item' : 'items'} added`;
     bar.querySelector('.bottom-total').textContent = money(cents);
     checkout.hidden = count === 0;
-    checkout.disabled = !checkoutEndpoint || pending || count === 0;
-    checkout.title = checkoutEndpoint ? '' : 'Online checkout is not connected yet';
+    checkout.disabled = pending || count === 0;
+    checkout.title = checkoutEndpoint ? '' : 'Install App';
+    if (!pending) checkout.textContent = 'Checkout';
   }
   for (const q of document.querySelectorAll('.shop-quantity')) {
     const n = cart[q.dataset.id] || 0;
@@ -117,7 +118,8 @@ if (grid) {
   renderProducts();
 }
 if (checkout) checkout.addEventListener('click', async () => {
-  if (!checkoutEndpoint || pending || !totals().count) return;
+  if (pending || !totals().count) return;
+  if (!checkoutEndpoint) { location.assign('app.html'); return; }
   pending = true;
   checkout.textContent = 'Opening checkout';
   sync();

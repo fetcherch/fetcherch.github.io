@@ -162,10 +162,10 @@ h1 { font-size: clamp(28px, 3.6vw, 44px); font-weight: 700; line-height: 1.12; }
   .menu-toggle[aria-expanded="true"] { background: var(--text); color: var(--bg); }
 }
 
-/* Inverted footer and purchase surfaces. */
+/* Consistent dark footer and purchase surfaces. */
 .site-footer, .bottom-bar {
-  --bg: #A0A0A0;
-  --text: #404040;
+  --bg: #404040;
+  --text: #A0A0A0;
   background: var(--bg);
   color: var(--text);
 }
