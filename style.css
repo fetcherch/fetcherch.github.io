@@ -48,7 +48,6 @@ h1 { font-size: clamp(28px, 3.6vw, 44px); font-weight: 700; line-height: 1.12; }
 .filter-section { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-bottom: 28px; }
 .filters { display: flex; align-items: center; gap: 4px; overflow-x: auto; min-width: 0; padding: 4px 3px 12px; margin: -4px -3px -12px; scrollbar-width: thin; }
 .filters button { flex: 0 0 auto; }
-.product-count { flex: 0 0 auto; font-size: 13px; white-space: nowrap; }
 .products { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 48px var(--grid-gap); }
 .product { min-width: 0; display: flex; flex-direction: column; }
 .product-image { display: block; position: relative; width: 100%; aspect-ratio: 1; overflow: hidden; text-align: left; }
@@ -93,7 +92,6 @@ h1 { font-size: clamp(28px, 3.6vw, 44px); font-weight: 700; line-height: 1.12; }
   .shop-page, .content-page { padding-top: 24px; }
   .shop-intro { padding-bottom: 18px; }
   .filter-section { margin-bottom: 20px; display: block; }
-  .product-count { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .filters { margin-right: 0; }
   .products { gap: 36px var(--grid-gap); }
   .shop-quantity { margin-left: auto; }

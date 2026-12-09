@@ -61,7 +61,6 @@ function change(id, delta) {
 function renderProducts(filter = 'all') {
   if (!grid) return;
   const visible = products.filter(p => filter === 'all' || p.category === filter);
-  document.querySelector('.product-count').textContent = `${visible.length} ${visible.length === 1 ? 'product' : 'products'}`;
   grid.innerHTML = visible.map((p, i) => {
     const label = [p.name, p.scent, p.volume].filter(Boolean).join(', ');
     return `<article class="product">
