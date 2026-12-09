@@ -37,6 +37,9 @@ async function confirmPayment() {
       heading.textContent = 'Thank you for your order';
       message.textContent = 'Your payment has been confirmed.';
       removePurchasedItems();
+    } else if (result.status === 'shipping_unsupported') {
+      heading.textContent = 'Shipping address not supported';
+      message.textContent = 'This delivery destination is not supported. No payment was captured. Return to the shop and use an eligible delivery address.';
     } else {
       heading.textContent = 'Payment not yet confirmed';
       message.textContent = 'Your payment may still be processing. Check again or contact us with your order reference. Please do not pay again.';

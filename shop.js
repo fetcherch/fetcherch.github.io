@@ -1,15 +1,21 @@
 'use strict';
 const products = [
-  { id: 'bodywash', category: 'handbody', name: 'Hand and Body Wash', scent: 'Patchouli and Amber Vanilla', volume: '490 ml', cents: 2490, photo: 1 },
-  { id: 'bodywash2', category: 'handbody', name: 'Hand and Body Wash', scent: 'Ginger and Smoky Cardamom', volume: '490 ml', cents: 2490, photo: 2 },
-  { id: 'bathbomb', category: 'bathbomb', name: 'Bathbomb', scent: 'Eucalyptus and Wild Mint', volume: '125 g', cents: 990, photo: 3 },
-  { id: 'bodywash3', category: 'handbody', name: 'Hand and Body Wash', scent: 'Peppermint and Dark Cedar', volume: '490 ml', cents: 2490, photo: 4 },
-  { id: 'hairbodywash', category: 'hairbodywash', name: 'Hair and Body Wash', scent: '', volume: '490 ml', cents: 2490, photo: 5 },
-  { id: 'deodorant', category: 'deodorant', name: 'Roll on Deodorant', scent: '', volume: '50 ml / 1.69 fl oz', cents: 1490, photo: 6 }
+  { id: 'bodywash', category: 'handbody', name: 'Hand and Body Wash', scent: 'Patchouli and Amber Vanilla', volume: '490 ml', cents: 4990, photo: 1 },
+  { id: 'bodywash2', category: 'handbody', name: 'Hand and Body Wash', scent: 'Ginger and Smoky Cardamom', volume: '490 ml', cents: 4990, photo: 2 },
+  { id: 'bathbomb', category: 'bathbomb', name: 'Bathbomb', scent: 'Eucalyptus and Wild Mint', volume: '125 g', cents: 2990, photo: 3 },
+  { id: 'bodywash3', category: 'handbody', name: 'Hand and Body Wash', scent: 'Peppermint and Dark Cedar', volume: '490 ml', cents: 4990, photo: 4 },
+  { id: 'hairbodywash', category: 'hairbodywash', name: 'Hair and Body Wash', scent: '', volume: '490 ml', cents: 4990, photo: 5 },
+  { id: 'deodorant', category: 'deodorant', name: 'Roll on Deodorant', scent: '', volume: '50 ml / 1.69 fl oz', cents: 3990, photo: 6 }
 ];
 // PayPal order creation is performed by the Supabase backend.
 const checkoutEndpoint = 'https://hkojajajdchbzaqnpvbi.supabase.co/functions/v1/paypal-create-order';
-const shippingCents = 1500;
+const shippingWeights = {bodywash:650,bodywash2:650,bodywash3:650,hairbodywash:650,bathbomb:180,deodorant:100};
+function shippingFor(selection) {
+  const count = Object.values(selection).reduce((a,b)=>a+b,0);
+  if (!count) return 0;
+  const grams = 250 + products.reduce((a,p)=>a+shippingWeights[p.id]*(selection[p.id]||0),0);
+  return grams < 5000 ? 0 : null;
+}
 const storageKey = 'cavemen-cart';
 const money = cents => 'CHF ' + (cents / 100).toFixed(2);
 const grid = document.querySelector('.products');
@@ -33,16 +39,17 @@ function totals() {
 }
 function sync() {
   const {count, cents} = totals();
+  const shippingCents = shippingFor(cart);
   for (const bar of document.querySelectorAll('.bottom-bar')) {
     bar.classList.toggle('is-empty', count === 0);
     bar.querySelector('.empty-selection').hidden = count > 0;
     bar.querySelector('.purchase-summary').hidden = count === 0;
     bar.querySelector('.selected-items').textContent = `${count} ${count === 1 ? 'item' : 'items'} added`;
-    bar.querySelector('.bottom-total').textContent = money(cents + (count ? shippingCents : 0));
+    bar.querySelector('.bottom-total').textContent = shippingCents === null ? "Order must be under 5 kg" : money(cents);
     checkout.hidden = count === 0;
-    checkout.disabled = pending || count === 0;
+    checkout.disabled = pending || count === 0 || shippingCents === null;
     checkout.title = 'Pay with PayPal';
-    if (!pending) checkout.textContent = 'Checkout via PayPal';
+    if (!pending) checkout.textContent = shippingCents === null ? "Reduce selection" : "Checkout via PayPal";
   }
   for (const q of document.querySelectorAll('.shop-quantity')) {
     const n = cart[q.dataset.id] || 0;
@@ -118,15 +125,16 @@ if (grid) {
   renderProducts();
 }
 if (checkout) checkout.addEventListener('click', async () => {
-  if (pending || !totals().count) return;
+  if (pending || !totals().count || shippingFor(cart) === null) return;
   const submittedCart = {...cart};
   pending = true;
   checkout.textContent = 'Opening PayPal';
   sync();
   try {
-    const response = await fetch(checkoutEndpoint, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({items: products.filter(p => submittedCart[p.id]).map(p => ({id: p.id, quantity: submittedCart[p.id]}))})});
+    const response = await fetch(checkoutEndpoint, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({expectedTotalCents: totals().cents + shippingFor(submittedCart), items: products.filter(p => submittedCart[p.id]).map(p => ({id: p.id, quantity: submittedCart[p.id]}))})});
     if (!response.ok) throw Error('Checkout failed');
-    const {approvalUrl, orderId} = await response.json();
+    const {approvalUrl, orderId, totalCents} = await response.json();
+    if (totalCents !== totals().cents + shippingFor(submittedCart)) throw Error("Checkout total mismatch");
     const url = new URL(approvalUrl);
     if (url.origin !== 'https://www.paypal.com' || typeof orderId !== 'string' || !/^[A-Z0-9]{10,40}$/.test(orderId)) throw Error('Unexpected checkout URL');
     try { localStorage.setItem('cavemen-paypal-order', JSON.stringify({orderId, cart: submittedCart})); } catch {}
