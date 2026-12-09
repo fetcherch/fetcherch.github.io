@@ -22,6 +22,8 @@ const grid = document.querySelector('.products');
 const checkout = document.querySelector('#buy-toggle');
 let cart = {};
 let pending = false;
+let checkoutError = '';
+const message = document.querySelector('.checkout-message');
 function readCart() {
   try {
     const stored = JSON.parse(localStorage.getItem(storageKey) || '{}');
@@ -45,15 +47,21 @@ function sync() {
     bar.querySelector('.empty-selection').hidden = count > 0;
     bar.querySelector('.purchase-summary').hidden = count === 0;
     bar.querySelector('.selected-items').textContent = `${count} ${count === 1 ? 'item' : 'items'} added`;
-    bar.querySelector('.bottom-total').textContent = shippingCents === null ? "Order must be under 5 kg" : money(cents);
+    bar.querySelector('.bottom-total').textContent = money(cents);
+    if (message) {
+      message.textContent = shippingCents === null ? 'Reduce your selection to under 5 kg.' : checkoutError;
+      message.hidden = !message.textContent;
+    }
     checkout.hidden = count === 0;
     checkout.disabled = pending || count === 0 || shippingCents === null;
     checkout.title = 'Pay with PayPal';
+    checkout.setAttribute('aria-busy', String(pending));
     if (!pending) checkout.textContent = shippingCents === null ? "Reduce selection" : "Checkout via PayPal";
   }
   for (const q of document.querySelectorAll('.shop-quantity')) {
     const n = cart[q.dataset.id] || 0;
     q.classList.toggle('has-items', n > 0);
+    q.closest('.product').classList.toggle('is-selected', n > 0);
     q.querySelector('.shop-count').textContent = n;
     q.querySelector('.shop-minus').disabled = pending || n === 0;
     q.querySelector('.shop-plus').disabled = pending || n >= 99;
@@ -61,6 +69,7 @@ function sync() {
 }
 function change(id, delta) {
   if (pending || !products.some(p => p.id === id)) return;
+  checkoutError = '';
   const n = Math.max(0, Math.min(99, (cart[id] || 0) + delta));
   if (n) cart[id] = n; else delete cart[id];
   try { localStorage.setItem(storageKey, JSON.stringify(cart)); } catch {}
@@ -127,14 +136,16 @@ if (grid) {
 if (checkout) checkout.addEventListener('click', async () => {
   if (pending || !totals().count || shippingFor(cart) === null) return;
   const submittedCart = {...cart};
+  const submittedTotal = totals().cents + shippingFor(submittedCart);
   pending = true;
+  checkoutError = '';
   checkout.textContent = 'Opening PayPal';
   sync();
   try {
-    const response = await fetch(checkoutEndpoint, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({expectedTotalCents: totals().cents + shippingFor(submittedCart), items: products.filter(p => submittedCart[p.id]).map(p => ({id: p.id, quantity: submittedCart[p.id]}))})});
+    const response = await fetch(checkoutEndpoint, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({expectedTotalCents: submittedTotal, items: products.filter(p => submittedCart[p.id]).map(p => ({id: p.id, quantity: submittedCart[p.id]}))})});
     if (!response.ok) throw Error('Checkout failed');
     const {approvalUrl, orderId, totalCents} = await response.json();
-    if (totalCents !== totals().cents + shippingFor(submittedCart)) throw Error("Checkout total mismatch");
+    if (totalCents !== submittedTotal) throw Error("Checkout total mismatch");
     const url = new URL(approvalUrl);
     if (url.origin !== 'https://www.paypal.com' || typeof orderId !== 'string' || !/^[A-Z0-9]{10,40}$/.test(orderId)) throw Error('Unexpected checkout URL');
     try { localStorage.setItem('cavemen-paypal-order', JSON.stringify({orderId, cart: submittedCart})); } catch {}
@@ -142,10 +153,10 @@ if (checkout) checkout.addEventListener('click', async () => {
   } catch {
     pending = false;
     checkout.textContent = 'Checkout via PayPal';
+    checkoutError = 'Checkout unavailable. Try again.';
     sync();
-    alert('Checkout is unavailable. Please try again.');
   }
 });
-window.addEventListener('pageshow', () => { pending = false; cart = readCart(); sync(); });
+window.addEventListener('pageshow', () => { pending = false; checkoutError = ''; cart = readCart(); sync(); });
 window.addEventListener('storage', event => { if (event.key === storageKey || event.key === null) { cart = readCart(); sync(); } });
 sync();

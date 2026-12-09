@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#A0A0A0">
+  <meta name="theme-color" content="#404040">
   <title>CAVEMEN</title>
   <link rel="icon" type="image/svg+xml" href="cavemenlogo.svg">
   <link rel="manifest" href="manifest.webmanifest">
@@ -24,10 +24,6 @@
   </div>
 </header>
 <main id="main" class="wrap shop-page">
-  <section class="shop-intro" aria-labelledby="headline">
-    <h1 id="headline">The easiest and fastest way to be clean.</h1>
-    <p>Shipping included. Available destinations: EU, UK, US, Switzerland and Norway. Mainland addresses only. Import taxes and clearance fees may apply.</p>
-  </section>
   <div class="filter-section">
     <div class="filters" role="group" aria-label="Filter products">
       <button type="button" data-filter="all" class="active" aria-pressed="true">All</button>
@@ -46,6 +42,7 @@
     <div class="purchase-summary" aria-live="polite" aria-atomic="true" hidden>
       <span class="selected-items">0 items added</span>
       <strong class="bottom-total">CHF 0.00</strong>
+      <span class="checkout-message" role="status" hidden></span>
     </div>
     <button class="checkout" id="buy-toggle" type="button" disabled hidden>Checkout via PayPal</button>
   </div>
