@@ -9,6 +9,7 @@ const products = [
 ];
 // PayPal order creation is performed by the Supabase backend.
 const checkoutEndpoint = 'https://hkojajajdchbzaqnpvbi.supabase.co/functions/v1/paypal-create-order';
+const shippingCents = 1500;
 const storageKey = 'cavemen-cart';
 const money = cents => 'CHF ' + (cents / 100).toFixed(2);
 const grid = document.querySelector('.products');
@@ -37,11 +38,11 @@ function sync() {
     bar.querySelector('.empty-selection').hidden = count > 0;
     bar.querySelector('.purchase-summary').hidden = count === 0;
     bar.querySelector('.selected-items').textContent = `${count} ${count === 1 ? 'item' : 'items'} added`;
-    bar.querySelector('.bottom-total').textContent = money(cents);
+    bar.querySelector('.bottom-total').textContent = money(cents + (count ? shippingCents : 0));
     checkout.hidden = count === 0;
     checkout.disabled = pending || count === 0;
     checkout.title = 'Pay with PayPal';
-    if (!pending) checkout.textContent = 'Checkout';
+    if (!pending) checkout.textContent = 'Checkout via PayPal';
   }
   for (const q of document.querySelectorAll('.shop-quantity')) {
     const n = cart[q.dataset.id] || 0;
@@ -120,7 +121,7 @@ if (checkout) checkout.addEventListener('click', async () => {
   if (pending || !totals().count) return;
   const submittedCart = {...cart};
   pending = true;
-  checkout.textContent = 'Opening checkout';
+  checkout.textContent = 'Opening PayPal';
   sync();
   try {
     const response = await fetch(checkoutEndpoint, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({items: products.filter(p => submittedCart[p.id]).map(p => ({id: p.id, quantity: submittedCart[p.id]}))})});
@@ -132,7 +133,7 @@ if (checkout) checkout.addEventListener('click', async () => {
     location.assign(url.href);
   } catch {
     pending = false;
-    checkout.textContent = 'Checkout';
+    checkout.textContent = 'Checkout via PayPal';
     sync();
     alert('Checkout is unavailable. Please try again.');
   }
