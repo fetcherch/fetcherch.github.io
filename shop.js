@@ -5,10 +5,10 @@ const products = [
   { id: 'bathbomb', category: 'bathbomb', name: 'Bathbomb', scent: 'Eucalyptus and Wild Mint', volume: '125 g', cents: 990, photo: 3 },
   { id: 'bodywash3', category: 'handbody', name: 'Hand and Body Wash', scent: 'Peppermint and Dark Cedar', volume: '490 ml', cents: 2490, photo: 4 },
   { id: 'hairbodywash', category: 'hairbodywash', name: 'Hair and Body Wash', scent: '', volume: '490 ml', cents: 2490, photo: 5 },
-  { id: 'deodorant', category: 'deodorant', name: 'Roll-on Deodorant', scent: '', volume: '50 ml / 1.69 fl oz', cents: 1490, photo: 6 }
+  { id: 'deodorant', category: 'deodorant', name: 'Roll on Deodorant', scent: '', volume: '50 ml / 1.69 fl oz', cents: 1490, photo: 6 }
 ];
-// Set this to your deployed server endpoint that creates a Stripe Checkout Session.
-const checkoutEndpoint = '';
+// PayPal order creation is performed by the Supabase backend.
+const checkoutEndpoint = 'https://hkojajajdchbzaqnpvbi.supabase.co/functions/v1/paypal-create-order';
 const storageKey = 'cavemen-cart';
 const money = cents => 'CHF ' + (cents / 100).toFixed(2);
 const grid = document.querySelector('.products');
@@ -21,7 +21,7 @@ function readCart() {
     const clean = {};
     for (const p of products) {
       const n = stored?.[p.id];
-      if (Number.isSafeInteger(n) && n > 0) clean[p.id] = Math.min(n, 999);
+      if (Number.isSafeInteger(n) && n > 0) clean[p.id] = Math.min(n, 99);
     }
     return clean;
   } catch { return {}; }
@@ -40,20 +40,20 @@ function sync() {
     bar.querySelector('.bottom-total').textContent = money(cents);
     checkout.hidden = count === 0;
     checkout.disabled = pending || count === 0;
-    checkout.title = checkoutEndpoint ? '' : 'Install App';
+    checkout.title = 'Pay with PayPal';
     if (!pending) checkout.textContent = 'Checkout';
   }
   for (const q of document.querySelectorAll('.shop-quantity')) {
     const n = cart[q.dataset.id] || 0;
     q.classList.toggle('has-items', n > 0);
     q.querySelector('.shop-count').textContent = n;
-    q.querySelector('.shop-minus').disabled = n === 0;
-    q.querySelector('.shop-plus').disabled = n >= 999;
+    q.querySelector('.shop-minus').disabled = pending || n === 0;
+    q.querySelector('.shop-plus').disabled = pending || n >= 99;
   }
 }
 function change(id, delta) {
-  if (!products.some(p => p.id === id)) return;
-  const n = Math.max(0, Math.min(999, (cart[id] || 0) + delta));
+  if (pending || !products.some(p => p.id === id)) return;
+  const n = Math.max(0, Math.min(99, (cart[id] || 0) + delta));
   if (n) cart[id] = n; else delete cart[id];
   try { localStorage.setItem(storageKey, JSON.stringify(cart)); } catch {}
   sync();
@@ -118,16 +118,18 @@ if (grid) {
 }
 if (checkout) checkout.addEventListener('click', async () => {
   if (pending || !totals().count) return;
-  if (!checkoutEndpoint) { location.assign('app.html'); return; }
+  const submittedCart = {...cart};
   pending = true;
   checkout.textContent = 'Opening checkout';
   sync();
   try {
-    const response = await fetch(checkoutEndpoint, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({items: products.filter(p => cart[p.id]).map(p => ({id: p.id, quantity: cart[p.id]}))})});
+    const response = await fetch(checkoutEndpoint, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({items: products.filter(p => submittedCart[p.id]).map(p => ({id: p.id, quantity: submittedCart[p.id]}))})});
     if (!response.ok) throw Error('Checkout failed');
-    const {url} = await response.json();
-    if (new URL(url).origin !== 'https://checkout.stripe.com') throw Error('Unexpected checkout URL');
-    location.assign(url);
+    const {approvalUrl, orderId} = await response.json();
+    const url = new URL(approvalUrl);
+    if (url.origin !== 'https://www.paypal.com' || typeof orderId !== 'string' || !/^[A-Z0-9]{10,40}$/.test(orderId)) throw Error('Unexpected checkout URL');
+    try { localStorage.setItem('cavemen-paypal-order', JSON.stringify({orderId, cart: submittedCart})); } catch {}
+    location.assign(url.href);
   } catch {
     pending = false;
     checkout.textContent = 'Checkout';
@@ -135,5 +137,6 @@ if (checkout) checkout.addEventListener('click', async () => {
     alert('Checkout is unavailable. Please try again.');
   }
 });
+window.addEventListener('pageshow', () => { pending = false; cart = readCart(); sync(); });
 window.addEventListener('storage', event => { if (event.key === storageKey || event.key === null) { cart = readCart(); sync(); } });
 sync();
