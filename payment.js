@@ -8,13 +8,17 @@ const orderId = new URLSearchParams(location.search).get('token');
 let busy = false;
 function removePurchasedItems() {
   try {
-    const saved = JSON.parse(localStorage.getItem('cavemen-paypal-order') || 'null');
+    const test = JSON.parse(localStorage.getItem('cavemen-test-paypal-order') || 'null');
+    const isTest = test?.orderId === orderId;
+    const orderKey = isTest ? 'cavemen-test-paypal-order' : 'cavemen-paypal-order';
+    const cartKey = isTest ? 'cavemen-test-cart' : 'cavemen-cart';
+    const saved = JSON.parse(localStorage.getItem(orderKey) || 'null');
     if (!saved || saved.orderId !== orderId) return;
-    const cart = JSON.parse(localStorage.getItem('cavemen-cart') || '{}');
+    const cart = JSON.parse(localStorage.getItem(cartKey) || '{}');
     // Only clear an unchanged basket; preserve any later edits.
     const keys = [...new Set([...Object.keys(cart), ...Object.keys(saved.cart)])];
-    if (keys.every(k => (cart[k] || 0) === (saved.cart[k] || 0))) localStorage.removeItem('cavemen-cart');
-    localStorage.removeItem('cavemen-paypal-order');
+    if (keys.every(k => (cart[k] || 0) === (saved.cart[k] || 0))) localStorage.removeItem(cartKey);
+    localStorage.removeItem(orderKey);
   } catch {}
 }
 async function confirmPayment() {
